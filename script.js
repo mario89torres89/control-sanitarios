@@ -1,25 +1,66 @@
-// Estado del sistema para cada categoría
-const state = {
-    women: { status: 'GREEN', user: null, pass: null, start: null, timer: null },
-    men: { status: 'GREEN', user: null, pass: null, start: null, timer: null }
+// 1. CONFIGURACIÓN DE FIREBASE (CONECTADO A TU PROYECTO)
+const firebaseConfig = {
+    apiKey: "AIzaSyAWEgUnM38JP3z0qooz3hrF-KsFvnETu6c",
+    authDomain: "control-sanitarios.firebaseapp.com",
+    databaseURL: "https://control-sanitarios-default-rtdb.firebaseio.com",
+    projectId: "control-sanitarios",
+    storageBucket: "control-sanitarios.firebasestorage.app",
+    messagingSenderId: "130266912337",
+    appId: "1:130266912337:web:ef156ff2629e81df684a70",
+    measurementId: "G-83G84JLCH3"
 };
 
-let history = JSON.parse(localStorage.getItem('bathroomHistory')) || [];
+// 2. IMPORTAR MÓDULOS DE FIREBASE (Versión 12.10.0)
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+import { getDatabase, ref, set, onValue, push, remove } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js";
 
-function init() {
-    updateHistoryTable();
-    checkRecoverSession('women');
-    checkRecoverSession('men');
-}
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
 
-function checkRecoverSession(type) {
-    const saved = JSON.parse(localStorage.getItem(`session_${type}`));
-    if (saved) {
-        setRed(type, saved.user, saved.pass, new Date(saved.start));
+// Estado local para los temporizadores
+const localState = {
+    women: { timer: null, start: null },
+    men: { timer: null, start: null }
+};
+
+// --- ESCUCHAR CAMBIOS EN TIEMPO REAL ---
+onValue(ref(db, 'status'), (snapshot) => {
+    const data = snapshot.val();
+    if (data) {
+        updateUI('women', data.women);
+        updateUI('men', data.men);
+    } else {
+        // Inicializar si la base de datos está vacía
+        set(ref(db, 'status'), {
+            women: { status: 'GREEN', user: '', pass: '', start: '' },
+            men: { status: 'GREEN', user: '', pass: '', start: '' }
+        });
     }
-}
+});
 
-function handleAction(type) {
+onValue(ref(db, 'history'), (snapshot) => {
+    const data = snapshot.val();
+    const historyBody = document.getElementById('history-body');
+    historyBody.innerHTML = "";
+    
+    if (data) {
+        const records = Object.values(data).reverse();
+        records.forEach(item => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><strong>${item.type}</strong></td>
+                <td>${item.user}</td>
+                <td>${item.start}</td>
+                <td>${item.end}</td>
+                <td>${item.duration}</td>
+            `;
+            historyBody.appendChild(row);
+        });
+    }
+});
+
+// --- LÓGICA DE ACCIONES ---
+window.handleAction = (type) => {
     const userInp = document.getElementById(`user-${type}`).value.trim();
     const passInp = document.getElementById(`pass-${type}`).value.trim();
 
@@ -28,119 +69,95 @@ function handleAction(type) {
         return;
     }
 
-    if (state[type].status === 'GREEN') {
-        setRed(type, userInp, passInp, new Date());
-    } else {
-        if (userInp === state[type].user && passInp === state[type].pass) {
-            setGreen(type);
-        } else {
-            alert("Usuario o contraseña incorrectos");
-        }
-    }
-}
-
-function setRed(type, user, pass, start) {
-    state[type] = { status: 'RED', user, pass, start, timer: null };
-    localStorage.setItem(`session_${type}`, JSON.stringify({ user, pass, start }));
-
-    // Interfaz
-    const section = document.getElementById(`section-${type}`);
-    section.className = `gender-section status-red`;
-    section.querySelector('.status-indicator').innerText = 'OCUPADO';
-    
-    document.getElementById(`timer-${type}`).classList.remove('hidden');
-    document.getElementById(`user-display-${type}`).classList.remove('hidden');
-    document.getElementById(`user-display-${type}`).querySelector('span').innerText = user;
-    document.getElementById(`btn-${type}`).innerText = 'Registrar Regreso';
-
-    // Limpiar inputs
-    document.getElementById(`user-${type}`).value = "";
-    document.getElementById(`pass-${type}`).value = "";
-
-    startTimer(type);
-}
-
-function setGreen(type) {
-    const end = new Date();
-    const duration = formatDuration(state[type].start, end);
-
-    // Guardar registro
-    history.unshift({
-        type: type === 'women' ? 'MUJER' : 'HOMBRE',
-        user: state[type].user,
-        start: state[type].start.toLocaleTimeString(),
-        end: end.toLocaleTimeString(),
-        duration
-    });
-
-    localStorage.setItem('bathroomHistory', JSON.stringify(history));
-    localStorage.removeItem(`session_${type}`);
-
-    // Limpiar temporizador
-    clearInterval(state[type].timer);
-
-    // Reset estado
-    state[type] = { status: 'GREEN', user: null, pass: null, start: null, timer: null };
-
-    // Interfaz
-    const section = document.getElementById(`section-${type}`);
-    section.className = `gender-section status-green`;
-    section.querySelector('.status-indicator').innerText = 'DISPONIBLE';
-    
-    document.getElementById(`timer-${type}`).classList.add('hidden');
-    document.getElementById(`user-display-${type}`).classList.add('hidden');
-    document.getElementById(`btn-${type}`).innerText = 'Registrar Salida';
-    
-    // Limpiar inputs
-    document.getElementById(`user-${type}`).value = "";
-    document.getElementById(`pass-${type}`).value = "";
-
-    updateHistoryTable();
-}
-
-function startTimer(type) {
-    const timerElem = document.getElementById(`timer-${type}`);
-    state[type].timer = setInterval(() => {
-        const now = new Date();
-        const diff = now - new Date(state[type].start);
+    onValue(ref(db, `status/${type}`), (snapshot) => {
+        const current = snapshot.val();
         
+        if (current.status === 'GREEN') {
+            set(ref(db, `status/${type}`), {
+                status: 'RED',
+                user: userInp,
+                pass: passInp,
+                start: new Date().toISOString()
+            });
+        } else {
+            if (userInp === current.user && passInp === current.pass) {
+                const start = new Date(current.start);
+                const end = new Date();
+                const duration = formatDuration(start, end);
+
+                push(ref(db, 'history'), {
+                    type: type === 'women' ? 'MUJER' : 'HOMBRE',
+                    user: current.user,
+                    start: start.toLocaleTimeString(),
+                    end: end.toLocaleTimeString(),
+                    duration: duration
+                });
+
+                set(ref(db, `status/${type}`), {
+                    status: 'GREEN',
+                    user: '',
+                    pass: '',
+                    start: ''
+                });
+            } else {
+                alert("Usuario o contraseña incorrectos");
+            }
+        }
+    }, { onlyOnce: true });
+};
+
+// --- ACTUALIZACIÓN DE INTERFAZ ---
+function updateUI(type, data) {
+    const section = document.getElementById(`section-${type}`);
+    const indicator = section.querySelector('.status-indicator');
+    const timerElem = document.getElementById(`timer-${type}`);
+    const userDisplay = document.getElementById(`user-display-${type}`);
+    const btn = document.getElementById(`btn-${type}`);
+
+    clearInterval(localState[type].timer);
+
+    if (data.status === 'RED') {
+        section.className = `gender-section status-red`;
+        indicator.innerText = 'OCUPADO';
+        timerElem.classList.remove('hidden');
+        userDisplay.classList.remove('hidden');
+        userDisplay.querySelector('span').innerText = data.user;
+        btn.innerText = 'Registrar Regreso';
+        
+        localState[type].start = new Date(data.start);
+        startLocalTimer(type, timerElem);
+    } else {
+        section.className = `gender-section status-green`;
+        indicator.innerText = 'DISPONIBLE';
+        timerElem.classList.add('hidden');
+        userDisplay.classList.add('hidden');
+        btn.innerText = 'Registrar Salida';
+    }
+
+    document.getElementById(`user-${type}`).value = "";
+    document.getElementById(`pass-${type}`).value = "";
+}
+
+function startLocalTimer(type, elem) {
+    localState[type].timer = setInterval(() => {
+        const now = new Date();
+        const diff = now - localState[type].start;
         const h = Math.floor(diff / 3600000).toString().padStart(2, '0');
         const m = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
         const s = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
-        
-        timerElem.innerText = `${h}:${m}:${s}`;
+        elem.innerText = `${h}:${m}:${s}`;
     }, 1000);
 }
 
-function formatDuration(s, e) {
-    const diff = e - s;
-    const m = Math.floor(diff / 60000);
-    const s_rem = Math.floor((diff % 60000) / 1000);
-    return `${m}m ${s_rem}s`;
+function formatDuration(start, end) {
+    const diff = end - start;
+    const minutes = Math.floor(diff / 60000);
+    const seconds = Math.floor((diff % 60000) / 1000);
+    return `${minutes}m ${seconds}s`;
 }
 
-function updateHistoryTable() {
-    const tbody = document.getElementById('history-body');
-    tbody.innerHTML = "";
-    history.forEach(item => {
-        const row = document.createElement('tr');
-        row.innerHTML = `
-            <td><strong>${item.type}</strong></td>
-            <td>${item.user}</td>
-            <td>${item.start}</td>
-            <td>${item.end}</td>
-            <td>${item.duration}</td>
-        `;
-        tbody.appendChild(row);
-    });
-}
-
-function clearHistory() {
-    if (confirm("¿Limpiar historial?")) {
-        history = [];
-        localStorage.removeItem('bathroomHistory');
-        updateHistoryTable();
+window.clearHistory = () => {
+    if (confirm("¿Limpiar historial sincronizado?")) {
+        remove(ref(db, 'history'));
     }
-}
-
-init();
+};

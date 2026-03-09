@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Sanitarios - Innova Schools</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="app-header">
+        <img src="descarga.png" alt="Logotipo Innova Schools" class="logo">
+        <h1>CONTROL DE SALIDAS</h1>
+    </header>
+
+    <div class="main-screen">
+        <!-- Sección Mujeres -->
+        <div id="section-women" class="gender-section status-green">
+            <div class="content">
+                <h2>MUJERES</h2>
+                <div class="status-indicator">DISPONIBLE</div>
+                
+                <div id="timer-women" class="timer-display hidden">00:00:00</div>
+                <div id="user-display-women" class="user-display hidden">Alumna: <span>---</span></div>
+
+                <div class="form-group">
+                    <input type="text" id="user-women" placeholder="Usuario" autocomplete="off">
+                    <input type="password" id="pass-women" placeholder="Contraseña">
+                    <button id="btn-women" onclick="handleAction('women')">Registrar Salida</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección Hombres -->
+        <div id="section-men" class="gender-section status-green">
+            <div class="content">
+                <h2>HOMBRES</h2>
+                <div class="status-indicator">DISPONIBLE</div>
+                
+                <div id="timer-men" class="timer-display hidden">00:00:00</div>
+                <div id="user-display-men" class="user-display hidden">Alumno: <span>---</span></div>
+
+                <div class="form-group">
+                    <input type="text" id="user-men" placeholder="Usuario" autocomplete="off">
+                    <input type="password" id="pass-men" placeholder="Contraseña">
+                    <button id="btn-men" onclick="handleAction('men')">Registrar Salida</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="history-panel">
+        <h3>Historial General de Salidas</h3>
+        <table id="history-table">
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Nombre</th>
+                    <th>Salida</th>
+                    <th>Regreso</th>
+                    <th>Duración</th>
+                </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+        </table>
+        <button class="btn-clear" onclick="clearHistory()">Limpiar Historial</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

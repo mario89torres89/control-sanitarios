@@ -1,0 +1,200 @@
+:root {
+    /* Colores extraídos del logotipo de Innova Schools */
+    --innova-blue: #005a9c;
+    --innova-green: #71b526;
+    --innova-orange: #f37b21;
+    --red-bg: #d9381e; /* Rojo para el estado ocupado */
+    
+    --text-color: #ffffff;
+    --dark-text: #2c3e50;
+    --bg-light: #f5f7fa;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: var(--bg-light);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Encabezado con Logo */
+.app-header {
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    z-index: 10;
+}
+
+.logo {
+    height: 140px;
+    margin-right: 30px;
+}
+
+.app-header h1 {
+    color: var(--innova-blue);
+    margin: 0;
+    font-size: 3.5rem;
+    letter-spacing: 2px;
+}
+
+.main-screen {
+    display: flex;
+    flex: 1; /* Ocupa el espacio restante */
+    overflow: hidden;
+}
+
+/* Secciones individuales */
+.gender-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: background-color 0.5s ease;
+    padding: 20px;
+    border-right: 2px solid rgba(255,255,255,0.2); /* Separador sutil */
+}
+
+.gender-section:last-child {
+    border-right: none;
+}
+
+.status-green { background-color: var(--innova-green); color: var(--text-color); }
+.status-red { background-color: var(--red-bg); color: var(--text-color); }
+
+.content {
+    text-align: center;
+    width: 100%;
+    max-width: 400px;
+}
+
+h2 { 
+    font-size: 3rem; 
+    margin: 0 0 10px 0; 
+    letter-spacing: 2px; 
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.2); 
+}
+
+.status-indicator { 
+    font-size: 1.5rem; 
+    font-weight: bold; 
+    background: rgba(0,0,0,0.15); 
+    display: inline-block; 
+    padding: 5px 20px; 
+    border-radius: 20px; 
+    margin-bottom: 20px; 
+}
+
+/* Cronómetro y Display de Usuario */
+.timer-display {
+    font-size: 4rem;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    margin: 15px 0;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.user-display {
+    font-size: 1.3rem;
+    margin-bottom: 25px;
+    background: rgba(0,0,0,0.2);
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-weight: 500;
+}
+
+/* Formulario */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+input {
+    padding: 15px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    background: #ffffff;
+    color: var(--dark-text);
+    outline: none;
+    transition: border 0.3s;
+}
+
+input:focus {
+    border: 2px solid var(--innova-blue);
+}
+
+button {
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    background-color: var(--innova-blue);
+    color: white;
+    transition: all 0.3s;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+button:hover { 
+    background-color: #00467a; 
+    transform: translateY(-2px);
+}
+
+.hidden { display: none !important; }
+
+/* Historial */
+.history-panel {
+    background: white;
+    padding: 20px 40px;
+    max-height: 25vh;
+    overflow-y: auto;
+    box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+    z-index: 10;
+}
+
+.history-panel h3 {
+    color: var(--innova-blue);
+    margin-top: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+th {
+    color: var(--innova-blue);
+    font-weight: 600;
+}
+
+.btn-clear {
+    margin-top: 15px;
+    background: var(--innova-orange);
+    padding: 8px 20px;
+    font-size: 0.9rem;
+    border-radius: 5px;
+    box-shadow: none;
+}
+.btn-clear:hover {
+    background: #d66818;
+    transform: none;
+}

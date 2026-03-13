@@ -29,6 +29,7 @@ onValue(ref(db, 'status'), (snapshot) => {
     if (data) {
         updateUI('women', data.women);
         updateUI('men', data.men);
+        updateLiveLogger(data);
     } else {
         // Inicializar si la base de datos está vacía
         set(ref(db, 'status'), {
@@ -37,6 +38,37 @@ onValue(ref(db, 'status'), (snapshot) => {
         });
     }
 });
+
+function updateLiveLogger(data) {
+    const liveList = document.getElementById('live-list');
+    liveList.innerHTML = "";
+    let count = 0;
+
+    const sections = [
+        { key: 'women', label: 'MUJER', emoji: '🚺' },
+        { key: 'men', label: 'HOMBRE', emoji: '🚹' }
+    ];
+
+    sections.forEach(sec => {
+        const item = data[sec.key];
+        if (item.status === 'RED') {
+            count++;
+            const div = document.createElement('div');
+            div.className = `live-item ${sec.key}`;
+            div.innerHTML = `
+                <span class="emoji">${sec.emoji}</span>
+                <span class="user-name">${item.user}</span>
+                <span class="type">${sec.label}</span>
+                <span class="start-time">Salió: ${new Date(item.start).toLocaleTimeString()}</span>
+            `;
+            liveList.appendChild(div);
+        }
+    });
+
+    if (count === 0) {
+        liveList.innerHTML = '<p class="empty-msg">No hay alumnos fuera en este momento.</p>';
+    }
+}
 
 onValue(ref(db, 'history'), (snapshot) => {
     const data = snapshot.val();

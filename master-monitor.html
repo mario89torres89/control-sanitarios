@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Monitor - Innova Schools</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { background-color: #2c3e50; padding: 20px; color: white; }
+        .master-container { max-width: 1200px; margin: 0 auto; text-align: center; }
+        h1 { color: #fff; font-size: 2.5rem; margin-bottom: 5px; }
+        .subtitle { color: #bdc3c7; margin-bottom: 30px; font-size: 1.2rem; }
+        
+        .master-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .master-card {
+            background: #34495e;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border-left: 8px solid #ccc;
+            text-align: left;
+            position: relative;
+        }
+
+        .master-card.women { border-left-color: #ff6b81; }
+        .master-card.men { border-left-color: #1e90ff; }
+
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .room-tag { background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 5px; font-size: 0.9rem; font-weight: bold; }
+        .user-name { font-size: 1.4rem; font-weight: bold; display: block; }
+        .time-out { font-family: monospace; font-size: 1.8rem; color: #f1c40f; margin-top: 10px; display: block; }
+        
+        .empty-school { font-size: 2rem; color: #7f8c8d; margin-top: 100px; grid-column: 1 / -1; }
+        .stats-bar { background: rgba(0,0,0,0.2); padding: 10px; border-radius: 10px; margin-bottom: 20px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div class="master-container">
+        <header>
+            <img src="descarga.png" alt="Logo" style="height: 60px; filter: brightness(0) invert(1);">
+            <h1>MONITOR GLOBAL DE SALIDAS</h1>
+            <div class="subtitle">Visibilidad en tiempo real de toda la institución</div>
+            <div id="stats" class="stats-bar">Cargando datos...</div>
+        </header>
+
+        <div id="master-grid" class="master-grid">
+            <!-- Cargando... -->
+        </div>
+    </div>
+
+    <script type="module" src="master-monitor.js"></script>
+</body>
+</html>

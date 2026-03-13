@@ -17,6 +17,36 @@ import { getDatabase, ref, set, onValue, push, remove } from "https://www.gstati
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
+// --- IDENTIFICADOR DE SALA ---
+const urlParams = new URLSearchParams(window.location.search);
+const classroomID = urlParams.get('room');
+
+if (!classroomID) {
+    // Mostrar selector si no hay sala
+    const overlay = document.getElementById('room-selector');
+    const grid = document.getElementById('room-grid');
+    const rooms = ['1A', '1B', '1C', '1D', '2A', '2B', '2C', '2D', '3A', '3B', '3C', '3D'];
+    
+    rooms.forEach(room => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-room';
+        btn.innerText = room;
+        btn.onclick = () => {
+            window.location.search = `?room=${room}`;
+        };
+        grid.appendChild(btn);
+    });
+    overlay.classList.remove('hidden');
+} else {
+    // Ocultar selector y cargar app
+    document.getElementById('room-selector').classList.add('hidden');
+    document.querySelector('h1').innerText += ` - ${classroomID}`;
+}
+
+// Rutas dinámicas en la base de datos
+const statusPath = `classrooms/${classroomID || 'General'}/status`;
+const historyPath = `classrooms/${classroomID || 'General'}/history`;
+
 // Estado local para los temporizadores
 const localState = {
     women: { timer: null, start: null },
@@ -24,15 +54,15 @@ const localState = {
 };
 
 // --- ESCUCHAR CAMBIOS EN TIEMPO REAL ---
-onValue(ref(db, 'status'), (snapshot) => {
+onValue(ref(db, statusPath), (snapshot) => {
     const data = snapshot.val();
     if (data) {
         updateUI('women', data.women);
         updateUI('men', data.men);
         updateLiveLogger(data);
     } else {
-        // Inicializar si la base de datos está vacía
-        set(ref(db, 'status'), {
+        // Inicializar sala si no existe
+        set(ref(db, statusPath), {
             women: { status: 'GREEN', user: '', pass: '', start: '' },
             men: { status: 'GREEN', user: '', pass: '', start: '' }
         });
@@ -70,7 +100,7 @@ function updateLiveLogger(data) {
     }
 }
 
-onValue(ref(db, 'history'), (snapshot) => {
+onValue(ref(db, historyPath), (snapshot) => {
     const data = snapshot.val();
     const historyBody = document.getElementById('history-body');
     historyBody.innerHTML = "";
@@ -104,11 +134,11 @@ window.handleAction = (type) => {
         return;
     }
 
-    onValue(ref(db, `status/${type}`), (snapshot) => {
+    onValue(ref(db, `${statusPath}/${type}`), (snapshot) => {
         const current = snapshot.val();
         
         if (current.status === 'GREEN') {
-            set(ref(db, `status/${type}`), {
+            set(ref(db, `${statusPath}/${type}`), {
                 status: 'RED',
                 user: userInp,
                 pass: passInp,
@@ -120,7 +150,7 @@ window.handleAction = (type) => {
                 const end = new Date();
                 const duration = formatDuration(start, end);
 
-                push(ref(db, 'history'), {
+                push(ref(db, historyPath), {
                     type: type === 'women' ? 'MUJER' : 'HOMBRE',
                     user: current.user,
                     start: start.toLocaleTimeString(),
@@ -128,7 +158,7 @@ window.handleAction = (type) => {
                     duration: duration
                 });
 
-                set(ref(db, `status/${type}`), {
+                set(ref(db, `${statusPath}/${type}`), {
                     status: 'GREEN',
                     user: '',
                     pass: '',
@@ -144,7 +174,7 @@ window.handleAction = (type) => {
 window.resetAction = (type) => {
     const masterInp = prompt("Ingrese la Contraseña Maestra para resetear:");
     if (masterInp === MASTER_PASS) {
-        set(ref(db, `status/${type}`), {
+        set(ref(db, `${statusPath}/${type}`), {
             status: 'GREEN',
             user: '',
             pass: '',

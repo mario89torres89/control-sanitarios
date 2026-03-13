@@ -155,6 +155,57 @@ button:hover {
 
 .hidden { display: none !important; }
 
+/* Room Selector Overlay */
+.room-selector-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: #005a9c; /* Azul Innova */
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.selector-content {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 800px;
+    width: 100%;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.selector-logo { height: 120px; margin-bottom: 20px; }
+.selector-content h2 { color: #005a9c; font-size: 2rem; margin-bottom: 30px; }
+
+.room-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.btn-room {
+    padding: 20px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    background: #f1f2f6;
+    color: #2c3e50;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: none;
+}
+
+.btn-room:hover {
+    background: #71b526; /* Verde Innova */
+    color: white;
+    border-color: #71b526;
+    transform: scale(1.05);
+}
+
 /* Live Logger Panel */
 .live-logger-panel {
     background: #ffffff;

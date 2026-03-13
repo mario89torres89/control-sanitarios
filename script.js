@@ -59,6 +59,9 @@ onValue(ref(db, 'history'), (snapshot) => {
     }
 });
 
+// Contraseña Maestra para Reset
+const MASTER_PASS = "ADMIN123";
+
 // --- LÓGICA DE ACCIONES ---
 window.handleAction = (type) => {
     const userInp = document.getElementById(`user-${type}`).value.trim();
@@ -106,6 +109,21 @@ window.handleAction = (type) => {
     }, { onlyOnce: true });
 };
 
+window.resetAction = (type) => {
+    const masterInp = prompt("Ingrese la Contraseña Maestra para resetear:");
+    if (masterInp === MASTER_PASS) {
+        set(ref(db, `status/${type}`), {
+            status: 'GREEN',
+            user: '',
+            pass: '',
+            start: ''
+        });
+        alert("Reset exitoso");
+    } else if (masterInp !== null) {
+        alert("Contraseña Maestra incorrecta");
+    }
+};
+
 // --- ACTUALIZACIÓN DE INTERFAZ ---
 function updateUI(type, data) {
     const section = document.getElementById(`section-${type}`);
@@ -113,6 +131,7 @@ function updateUI(type, data) {
     const timerElem = document.getElementById(`timer-${type}`);
     const userDisplay = document.getElementById(`user-display-${type}`);
     const btn = document.getElementById(`btn-${type}`);
+    const resetBtn = document.getElementById(`reset-${type}`);
 
     clearInterval(localState[type].timer);
 
@@ -123,6 +142,7 @@ function updateUI(type, data) {
         userDisplay.classList.remove('hidden');
         userDisplay.querySelector('span').innerText = data.user;
         btn.innerText = 'Registrar Regreso';
+        resetBtn.classList.remove('hidden');
         
         localState[type].start = new Date(data.start);
         startLocalTimer(type, timerElem);
@@ -132,6 +152,7 @@ function updateUI(type, data) {
         timerElem.classList.add('hidden');
         userDisplay.classList.add('hidden');
         btn.innerText = 'Registrar Salida';
+        resetBtn.classList.add('hidden');
     }
 
     document.getElementById(`user-${type}`).value = "";

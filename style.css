@@ -198,3 +198,14 @@ th {
     background: #d66818;
     transform: none;
 }
+
+.btn-reset {
+    background: #ff4757;
+    margin-top: 5px;
+    padding: 10px;
+    font-size: 0.9rem;
+}
+
+.btn-reset:hover {
+    background: #ff6b81;
+}
